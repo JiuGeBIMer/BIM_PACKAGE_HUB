@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Revit Download Hub — 官方下载中心</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ===== BOOT ===== -->
+<div class="boot-screen" id="bootScreen">
+  <div class="boot-terminal">
+    <div class="boot-line" data-text="> SYSTEM_INIT"></div>
+    <div class="boot-line" data-text="> CONNECTING_TO_AUTODESK_DB..."></div>
+    <div class="boot-line" data-text="> LOADING_VERSION_MATRIX..."></div>
+    <div class="boot-line" data-text="> CALIBRATING_HUD :: DONE"></div>
+    <div class="boot-line" data-text="> SCANNING_REPO..."></div>
+    <div class="boot-line boot-progress">
+      <span class="boot-bar"><span class="boot-bar-fill" id="bootFill"></span></span>
+      <span class="boot-pct" id="bootPct">0%</span>
+    </div>
+    <div class="boot-line boot-done" data-text="> HUB_READY :: WELCOME_OPERATOR"></div>
+  </div>
+</div>
+
+<!-- ===== DECOR ===== -->
+<div class="hud-bg-grid"></div>
+<div class="hud-scan-line"></div>
+<div class="hud-corners">
+  <div class="hud-corner hud-corner--tl"></div>
+  <div class="hud-corner hud-corner--tr"></div>
+  <div class="hud-corner hud-corner--bl"></div>
+  <div class="hud-corner hud-corner--br"></div>
+</div>
+<canvas id="particleCanvas"></canvas>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ===== NAV ===== -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 48 48" width="26" height="26">
+        <polygon points="24,4 44,14 44,34 24,44 4,34 4,14" fill="none" stroke="#ff3d00" stroke-width="2.5"/>
+        <circle cx="24" cy="24" r="5" fill="#ff3d00"/>
+      </svg>
+    </div>
+    <span class="brand-title">REVIT_DOWNLOAD_HUB</span>
+  </div>
+  <div class="nav-links">
+    <a href="#/" class="nav-link active" data-route="/" data-i18n="nav.home">▣ 首页</a>
+    <a href="#/about" class="nav-link" data-route="/about" data-i18n="nav.about">ⓘ 关于</a>
+    <button class="nav-link lang-switch" id="langSwitch" type="button">
+      <span class="lang-cn">中</span><span class="lang-sep">/</span><span class="lang-en">EN</span>
+    </button>
+    <a href="https://github.com/iamlovedit/Revit" target="_blank" class="nav-link nav-btn-gh">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      GITHUB
+    </a>
+  </div>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<main id="app">
+
+  <!-- HOME -->
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-status">
+        <span class="hud-dot"></span>
+        <span class="hud-label">SYS::ONLINE</span>
+      </div>
+      <h1 class="hero-title glitch-wrap">
+        <span class="glitch-text" data-text="REVIT_DOWNLOAD_HUB">REVIT_DOWNLOAD_HUB</span>
+      </h1>
+      <p class="hero-sub" data-i18n="hero.sub">选择版本 · 进入矩阵 · 访问官方下载资源</p>
+      <div class="hero-stats">
+        <div class="hs-item"><div class="hs-val" id="hsVersions">0</div><div class="hs-lbl" data-i18n="hero.versions">版本</div></div>
+        <div class="hs-div"></div>
+        <div class="hs-item"><div class="hs-val" id="hsPatches">0</div><div class="hs-lbl" data-i18n="hero.patches">补丁</div></div>
+        <div class="hs-div"></div>
+        <div class="hs-item"><div class="hs-val" id="hsLinks">0</div><div class="hs-lbl" data-i18n="hero.links">链接</div></div>
+      </div>
+    </div>
+
+    <div class="tab-section">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="revit">
+          <span class="tab-icon">🏗️</span> Revit <span class="tab-badge" id="tabCountRevit">0</span>
+        </button>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-lbl" data-i18n="filter.title">▸ 版本选择</div>
+        <div class="filter-actions">
+          <div class="search-box">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ff6d00" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="versionSearch" placeholder="搜索版本...">
+          </div>
+          <button class="f-btn active" data-filter="all" data-i18n="filter.all">全部</button>
+          <button class="f-btn" data-filter="latest" data-i18n="filter.top3">前3</button>
+        </div>
+      </div>
+
+      <div class="p-wrap" id="perspectiveWrap">
+        <div class="v-grid" id="versionGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="page-detail" class="page">
+    <button class="back-btn" id="backBtn" data-i18n="detail.back">◂ 返回</button>
+    <div class="detail-header" id="detailHero"></div>
+    <div class="detail-body">
+      <nav class="dp-tabs">
+        <button class="dp-tab active" data-tab="installers" data-i18n="detail.installer">📦 安装包 <span class="dp-tab-num" id="dpNumInstall">0</span></button>
+        <button class="dp-tab" data-tab="patches" data-i18n="detail.patches">🔧 补丁 <span class="dp-tab-num" id="dpNumPatch">0</span></button>
+        <button class="dp-tab" data-tab="libraries" data-i18n="detail.libraries">📚 族库 <span class="dp-tab-num" id="dpNumLib">0</span></button>
+      </nav>
+      <div class="dp-pane active" data-pane="installers">
+        <div class="dp-tip" data-i18n="detail.tipInstall">▲ 完整下载后双击自解压文件</div>
+        <div class="dp-list" id="dpListInstall"></div>
+      </div>
+      <div class="dp-pane" data-pane="patches">
+        <div class="dp-tip warn" data-i18n="detail.tipPatch">⚠ 需先安装主版本</div>
+        <div class="dp-list" id="dpListPatch"></div>
+      </div>
+      <div class="dp-pane" data-pane="libraries">
+        <div class="dp-filter" id="dpRegionFilter"></div>
+        <div class="dp-list" id="dpListLib"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="page-about" class="page">
+    <div class="about-box">
+      <h1 class="about-title" data-i18n="about.title">关于</h1>
+      <div class="about-body">
+        <p><span class="ab-label" data-i18n="about.source">数据源</span> → <a href="https://github.com/iamlovedit/Revit" target="_blank">github.com/iamlovedit/Revit</a></p>
+        <h3 data-i18n="about.usage">使用说明</h3>
+        <ul>
+          <li data-i18n="about.li1">复制链接到浏览器下载</li>
+          <li data-i18n="about.li2">主版本全部下载后双击自解压</li>
+          <li data-i18n="about.li3">补丁需先安装主版本</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<footer class="footer">
+  <div class="footer-line"></div>
+  <p><span data-i18n="footer.data">数据来源</span> <a href="https://github.com/iamlovedit/Revit" target="_blank">iamlovedit/Revit</a> · <span data-i18n="footer.note">仅供学习使用</span></p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
