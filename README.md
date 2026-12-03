@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-EDUCATIONAL-9e9e9e?style=flat-square)](.)
 
 > 红橙科技风 HUD 仪表盘 · Revit 官方下载中心
-> 🔗 **线上地址**：https://37ng8x7e54lr5fb72vf.traesite.cn
+> 🔗 **线上地址**：https://bimpackage.traesite.cn/
 
 ---
 
