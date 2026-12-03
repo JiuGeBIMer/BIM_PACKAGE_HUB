@@ -205,7 +205,7 @@
           vx: (Math.random() - 0.5) * 0.15,
           vy: (Math.random() - 0.5) * 0.15,
           s: Math.random() * 1.2 + 0.3,
-          c: Math.random() > 0.7 ? '#ffab00' : '#ff3d00'
+          c: Math.random() > 0.7 ? '#4cc9f0' : '#00d4ff'
         });
       }
     }
@@ -230,7 +230,7 @@
           const d = Math.sqrt(dx * dx + dy * dy);
           if (d < linkDist) {
             ctx.globalAlpha = (1 - d / linkDist) * 0.12;
-            ctx.strokeStyle = '#ff3d00'; ctx.lineWidth = 0.4;
+            ctx.strokeStyle = '#00d4ff'; ctx.lineWidth = 0.4;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
         }
