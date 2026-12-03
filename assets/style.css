@@ -127,25 +127,37 @@ a:hover{color:var(--red)}
     0 0 14px rgba(255,61,0,0.9),
     0 0 2px #000, 0 0 2px #000, 0 0 2px #000;
 }
-.nav-links{display:flex;gap:16px;align-items:center}
+.nav-links{display:flex;gap:10px;align-items:center}
 .nav-link{
-  font-family:var(--mono);font-size:11px;color:var(--dim);
-  padding:6px 14px;border:1px solid transparent;border-radius:2px;
-  transition:all .2s;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:#ffd0b8;
+  padding:0 12px;min-height:32px;
+  border:1px solid rgba(255,61,0,0.35);border-radius:2px;
+  background:rgba(10,4,3,.55);
+  display:inline-flex;align-items:center;gap:6px;
+  text-shadow:0 0 2px #000;
+  transition:all .18s ease;
+  line-height:1;
 }
-.nav-link:hover{color:var(--red)}
+.nav-link svg{display:block}
+.nav-link:hover{
+  color:#fff;border-color:var(--red);
+  background:rgba(255,61,0,0.1);
+  box-shadow:0 0 14px rgba(255,61,0,0.3),inset 0 0 14px rgba(255,61,0,0.08);
+}
 .nav-link.active{
-  color:var(--red);border-color:var(--line-strong);
-  background:rgba(255,61,0,0.06);
-  box-shadow:0 0 14px rgba(255,61,0,0.08);
+  color:#fff;border-color:var(--red);
+  background:rgba(255,61,0,0.18);
+  box-shadow:0 0 18px rgba(255,61,0,0.4),inset 0 0 14px rgba(255,61,0,0.12);
+  text-shadow:0 0 8px var(--red-glow),0 0 2px #000;
 }
 
 /* ===== LANG SWITCH ===== */
-.lang-switch{cursor:pointer;background:transparent;font-family:var(--mono)}
-.lang-switch .lang-sep{color:var(--dim);opacity:.5;margin:0 1px}
-.lang-switch .lang-cn,.lang-switch .lang-en{opacity:.35;transition:opacity .2s;color:var(--dim)}
-html[data-lang="zh"] .lang-switch .lang-cn{opacity:1;color:var(--red);text-shadow:0 0 10px var(--red-glow)}
-html[data-lang="en"] .lang-switch .lang-en{opacity:1;color:var(--red);text-shadow:0 0 10px var(--red-glow)}
+.lang-switch{cursor:pointer;background:transparent}
+.lang-switch .lang-sep{color:rgba(255,255,255,.2);margin:0 1px}
+.lang-switch .lang-cn,.lang-switch .lang-en{opacity:.55;transition:opacity .2s;color:#ffd0b8}
+html[data-lang="zh"] .lang-switch .lang-cn{opacity:1;color:#fff;text-shadow:0 0 10px var(--red-glow),0 0 2px #000}
+html[data-lang="en"] .lang-switch .lang-en{opacity:1;color:#fff;text-shadow:0 0 10px var(--red-glow),0 0 2px #000}
 
 /* ===== MAIN ===== */
 main{position:relative;z-index:5}

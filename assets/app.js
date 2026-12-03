@@ -55,6 +55,8 @@
       'footer.note': '仅供学习使用',
       'toast.copied': '✓ 链接已复制到剪贴板',
       'tab.revit': '🏗️ Revit',
+      'tab.cad': '📐 AutoCAD',
+      'tab.civil3d': '🛣️ Civil 3D',
       'detail.installerShort': '安装包',
       'detail.patchShort': '补丁',
       'detail.libShort': '族库',
@@ -93,6 +95,8 @@
       'footer.note': 'EDUCATIONAL_USE',
       'toast.copied': '✓ Link copied to clipboard',
       'tab.revit': '🏗️ Revit',
+      'tab.cad': '📐 AutoCAD',
+      'tab.civil3d': '🛣️ Civil 3D',
       'detail.installerShort': 'Installer',
       'detail.patchShort': 'Patch',
       'detail.libShort': 'Library',
@@ -125,9 +129,14 @@
     if (searchInput) searchInput.placeholder = dict['filter.search'];
     // re-render dynamic content if data loaded
     if (state.data) {
-      renderVersionGrid();
-      const activeDetail = document.getElementById('page-detail').classList.contains('active');
-      if (activeDetail) renderDetail();
+      const isDetail = document.getElementById('page-detail').classList.contains('active');
+      if (isDetail) {
+        const parts = (window.location.hash || '#/').split('/');
+        state.currentSW = parts[2] || state.currentSW;
+        renderDetail(parts[3]);
+      } else {
+        renderHome();
+      }
     }
   }
 
@@ -143,8 +152,14 @@
 
   // ===== DATA =====
   async function loadData() {
-    try { state.data = await fetch('data.json').then(r => r.json()); }
-    catch { state.data = await fetch('./data.json').then(r => r.json()); }
+    const paths = ['data.json', './data.json', '../data.json'];
+    for (const p of paths) {
+      try {
+        const res = await fetch(p, { cache: 'no-cache' });
+        if (res.ok) { state.data = await res.json(); return; }
+      } catch { /* try next */ }
+    }
+    console.error('[Revit Hub] data.json failed to load from all paths');
   }
 
   // ===== PARTICLES =====
@@ -230,6 +245,7 @@
   }
 
   // ===== ROUTER =====
+  let initialVersionAfterLoad = null;
   function handleRoute() {
     const hash = window.location.hash || '#/';
     const path = hash.replace(/^#/, '');
@@ -242,26 +258,45 @@
       state.currentSW = parts[2] || 'revit';
       const version = parts[3];
       show('page-detail');
-      renderDetail(version);
+      if (state.data) renderDetail(version);
+      else initialVersionAfterLoad = version;
     } else {
       show('page-home');
-      renderHome();
+      if (state.data) renderHome();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function show(id) { document.getElementById(id).classList.add('active'); }
 
-  window.addEventListener('hashchange', handleRoute);
+  window.addEventListener('hashchange', () => { handleRoute(); });
 
   // ===== HOME =====
+  function renderTabBar() {
+    const D = I18N[state.lang];
+    const bar = document.getElementById('tabBar');
+    const actives = state.data.software.filter(s => s.status === 'active');
+    bar.innerHTML = '';
+    actives.forEach(sw => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (sw.id === state.currentSW ? ' active' : '');
+      btn.dataset.tab = sw.id;
+      btn.innerHTML = `
+        <span>${D['tab.' + sw.id] || sw.name}</span>
+        <span class="tab-badge">${sw.versions.length}</span>
+      `;
+      btn.addEventListener('click', () => {
+        state.currentSW = sw.id;
+        renderHome();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
   function renderHome() {
     if (!state.data) return;
+    renderTabBar();
     const sw = state.data.software.find(s => s.id === state.currentSW);
     if (!sw) return;
-
-    // Tab active
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.currentSW));
-    document.getElementById('tabCountRevit').textContent = sw.versions.length;
 
     // Stats
     let patches = 0, links = 0;
@@ -273,7 +308,7 @@
     animateNum('hsPatches', patches);
     animateNum('hsLinks', links);
 
-    renderVersions(sw.versions);
+    renderVersions(sw.versions, sw.name);
   }
 
   function animateNum(id, target) {
@@ -288,9 +323,11 @@
     requestAnimationFrame(tick);
   }
 
-  function renderVersions(all) {
+  function renderVersions(all, swName = 'Revit') {
     const grid = document.getElementById('versionGrid');
     grid.innerHTML = '';
+
+    const prefix = (swName || 'Revit').toUpperCase().replace(/\s+/g, '_');
 
     let versions = [...all];
     if (state.filterMode === 'latest') versions = versions.slice(0, 3);
@@ -315,7 +352,7 @@
         ${v.isLatest ? '<span class="v-badge">LATEST</span>' : ''}
         <div class="v-inner">
           <div class="v-year">${v.year}</div>
-          <div class="v-label">REVIT_${v.version}</div>
+          <div class="v-label">${prefix}_${v.version}</div>
           <div class="v-meta">
             <span>${(v.installers||[]).length}</span> PKG
             <span>${(v.patches||[]).length}</span> PAT
@@ -357,9 +394,10 @@
     // Hero
     const hero = document.getElementById('detailHero');
     const officialText = state.lang === 'zh' ? '官方' : 'OFFICIAL';
-    hero.innerHTML = `
+    const prefix = (sw.name || sw.id || 'Revit').toUpperCase().replace(/\s+/g, '_');
+    if (hero) hero.innerHTML = `
       <div>
-        <div class="detail-title glitch-text" data-text="REVIT_${v.version}">REVIT_${v.version}</div>
+        <div class="detail-title glitch-text" data-text="${prefix}_${v.version}">${prefix}_${v.version}</div>
         <div class="detail-sub">AUTODESK :: ${v.year} :: ${officialText}</div>
         <div class="detail-info">
           ${v.isLatest ? `<span class="dp-chip">⭐ ${state.lang==='zh'?'最新':'LATEST'}</span>` : ''}
@@ -370,22 +408,28 @@
       </div>
     `;
 
+    // Render lists FIRST — critical: if anything below crashes, lists are already populated
+    renderList('dpListInstall', v.installers || []);
+    renderList('dpListPatch', v.patches || []);
+    renderLibraries(v.libraries || []);
+
     // Reset tabs
     document.querySelectorAll('.dp-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'installers'));
     document.querySelectorAll('.dp-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === 'installers'));
 
-    document.getElementById('dpNumInstall').textContent = v.installers?.length || 0;
-    document.getElementById('dpNumPatch').textContent = v.patches?.length || 0;
-    document.getElementById('dpNumLib').textContent = v.libraries?.length || 0;
-
-    renderList('dpListInstall', v.installers || []);
-    renderList('dpListPatch', v.patches || []);
-    renderLibraries(v.libraries || []);
+    // Safe null-guarded tab number updates
+    const numInstall = document.getElementById('dpNumInstall');
+    if (numInstall) numInstall.textContent = v.installers?.length || 0;
+    const numPatch = document.getElementById('dpNumPatch');
+    if (numPatch) numPatch.textContent = v.patches?.length || 0;
+    const numLib = document.getElementById('dpNumLib');
+    if (numLib) numLib.textContent = v.libraries?.length || 0;
   }
 
   function renderList(elId, items) {
     const list = document.getElementById(elId);
-    const D = I18N[state.lang];
+    if (!list) return;
+    const D = I18N[state.lang] || { 'list.noData': 'NO_DATA', 'list.source': '', 'list.copy': 'COPY', 'list.download': 'DL' };
     list.innerHTML = '';
     if (!items.length) {
       list.innerHTML = `<div style="padding:40px;text-align:center;color:var(--dim);font-family:var(--mono);font-size:11px;">${D['list.noData']}</div>`;
@@ -415,6 +459,7 @@
     renderList('dpListLib', libraries);
     const filter = document.getElementById('dpRegionFilter');
     filter.innerHTML = '';
+    filter.replaceChildren(); // 清除所有子节点和旧监听器
     const D = I18N[state.lang];
 
     const btnAll = document.createElement('button');
@@ -423,7 +468,8 @@
     btnAll.dataset.region = 'all';
     filter.appendChild(btnAll);
 
-    filter.addEventListener('click', e => {
+    // 每次 renderDetail 后给 filter 重新挂一次（这里用 addEventListener 在 filter 上，每次 replaceChildren 会清掉旧的）
+    filter.onclick = e => {
       const btn = e.target.closest('.dp-filter-btn');
       if (!btn) return;
       filter.querySelectorAll('.dp-filter-btn').forEach(b => b.classList.remove('active'));
@@ -431,7 +477,7 @@
       const region = btn.dataset.region;
       const filtered = region === 'all' ? libraries : libraries.filter(i => i.region === region);
       renderList('dpListLib', filtered);
-    });
+    };
   }
 
   // ===== COPY =====
@@ -468,7 +514,7 @@
     document.getElementById('versionSearch')?.addEventListener('input', e => {
       state.searchQuery = e.target.value.trim();
       const sw = state.data.software.find(s => s.id === state.currentSW);
-      if (sw) renderVersions(sw.versions);
+      if (sw) renderVersions(sw.versions, sw.name);
     });
     document.querySelectorAll('.f-btn').forEach(b => {
       b.addEventListener('click', () => {
@@ -476,7 +522,7 @@
         b.classList.add('active');
         state.filterMode = b.dataset.filter;
         const sw = state.data.software.find(s => s.id === state.currentSW);
-        if (sw) renderVersions(sw.versions);
+        if (sw) renderVersions(sw.versions, sw.name);
       });
     });
     document.querySelectorAll('.dp-tab').forEach(tab => {
@@ -504,6 +550,13 @@
     setupListeners();
     handleRoute();
     applyLang('zh');
+
+    // 补偿：hash 在 boot 期间被浏览器提前解析过 → data 当时还是 null
+    // 现在数据就位了，必须补渲染一次（否则详情页空壳）
+    if (initialVersionAfterLoad) {
+      renderDetail(initialVersionAfterLoad);
+      initialVersionAfterLoad = null;
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
