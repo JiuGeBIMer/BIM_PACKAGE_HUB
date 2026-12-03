@@ -480,6 +480,15 @@ main{position:relative;z-index:5}
 }
 .about-body ul li::before{content:'▸';position:absolute;left:0;color:var(--red)}
 .ab-label{color:var(--red)}
+.ab-source-list li{padding-left:0}
+.ab-source-list li::before{display:none}
+.ab-icon{margin-right:6px}
+.ab-warning{color:var(--yellow) !important}
+.ab-disclaimer{
+  font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.9;
+  border-left:2px solid var(--yellow);padding:10px 14px;margin-top:6px;
+  background:rgba(255,234,0,0.04);
+}
 
 /* ===== TOAST ===== */
 .toast-container{
