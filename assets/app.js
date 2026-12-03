@@ -142,12 +142,28 @@
 
   // ===== BOOT =====
   function boot() {
+    const startTime = performance.now();
+    const BOOT_DURATION = 3500;
+    const barFill = document.getElementById('bootFill');
+    const pct = document.getElementById('bootPct');
+    if (barFill) barFill.style.width = '0%';
+
+    // 同步百分比数字
+    function tick(now) {
+      const elapsed = now - startTime;
+      const p = Math.min(100, Math.round((elapsed / BOOT_DURATION) * 100));
+      if (pct) pct.textContent = p + '%';
+      if (barFill) barFill.style.width = p + '%';
+      if (p < 100) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
     setTimeout(() => {
       const boot = document.getElementById('bootScreen');
       boot.classList.add('hidden');
       setTimeout(() => boot.remove(), 1200);
       state.bootDone = true;
-    }, 3500);
+    }, BOOT_DURATION);
   }
 
   // ===== DATA =====
