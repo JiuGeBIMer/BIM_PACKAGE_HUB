@@ -97,32 +97,7 @@ node build-data.js
 
 官方下载域名：`trial2.autodesk.com` / `revit.downloads.autodesk.com` / `dds.autodesk.com`
 
-参考整理：[naivemep.com](https://www.naivemep.com)
 
----
-
-## 🧩 添加新软件
-
-在 `data.json` 的 `software` 数组里新增一条：
-
-```json
-{
-  "id": "3dsmax",
-  "name": "3ds Max",
-  "fullName": "Autodesk 3ds Max",
-  "icon": "🎮",
-  "status": "active",
-  "repo": "iamlovedit/3dsMax",
-  "versions": [ ... ]
-}
-```
-
-- `status: "active"` → Tab UI 自动显示
-- `status: "coming-soon"` → 预留位，UI 不显示
-- 在 `app.js` 的 `I18N.zh` / `I18N.en` 补 `'tab.3dsmax': '🎮 3ds Max'`
-- 版本卡前缀自动生成：`3DS_MAX_2027`
-
----
 
 ## ⚠️ 免责声明
 
